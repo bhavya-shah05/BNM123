@@ -1,0 +1,21 @@
+{
+  "include": [
+    "backend"
+  ],
+  "exclude": [
+    "backend/venv",
+    "build",
+    ".dart_tool",
+    "android",
+    "ios",
+    "windows",
+    "linux",
+    "macos",
+    "web"
+  ],
+  "venvPath": "backend",
+  "venv": "venv",
+  "extraPaths": [
+    "backend"
+  ]
+}
