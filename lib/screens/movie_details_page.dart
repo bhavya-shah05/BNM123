@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/review_service.dart';
 
 class MovieDetailsPage extends StatefulWidget {
@@ -29,6 +29,8 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
       TextEditingController();
 
   bool isSubmitting = false;
+
+  bool submitSuccess = false;
 
   late Future<List<dynamic>> reviewsFuture;
 
@@ -68,6 +70,7 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
 
     setState(() {
       isSubmitting = true;
+      submitSuccess = false;
     });
 
     try {
@@ -80,16 +83,19 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
 
       reviewController.clear();
 
+      if (!mounted) return;
+
       setState(() {
         selectedRating = 0;
+        submitSuccess = true;
         reviewsFuture =
             ReviewService.getReviews(widget.movieId);
       });
 
-      if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
           content: Text('Review submitted successfully!'),
         ),
       );
@@ -98,8 +104,18 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
 
       if (!mounted) return;
 
+      setState(() {
+        submitSuccess = false;
+      });
+
+      final message = e.toString().replaceFirst('Exception: ', '');
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
+        SnackBar(
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+          content: Text(message),
+        ),
       );
 
     } finally {
@@ -242,7 +258,14 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                 ),
 
                 child: isSubmitting
-                    ? const CircularProgressIndicator()
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.black,
+                        ),
+                      )
                     : const Text(
                         'Submit Review',
                         style: TextStyle(
@@ -251,6 +274,26 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                       ),
               ),
             ),
+
+            if (submitSuccess) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.green),
+                ),
+                child: const Text(
+                  'Review submitted successfully!',
+                  style: TextStyle(
+                    color: Colors.greenAccent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
 
             const SizedBox(height: 30),
 

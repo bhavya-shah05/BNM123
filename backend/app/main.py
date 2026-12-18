@@ -41,7 +41,7 @@ def get_current_user(
     try:
         result = supabase.auth.get_user(token)
 
-        if not result.user:
+        if not result or not result.user:
             raise HTTPException(
                 status_code=401,
                 detail="Invalid user session"
@@ -94,10 +94,10 @@ def submit_review(
     except HTTPException:
         raise
 
-    except Exception:
+    except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail="Unable to save review"
+            detail=f"Unable to save review: {e}"
         )
 
 @app.get("/reviews/{movie_id}")
@@ -116,10 +116,10 @@ def get_movie_reviews(movie_id: str):
             "reviews": result.data
         }
 
-    except Exception:
+    except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail="Unable to fetch reviews"
+            detail=f"Unable to fetch reviews: {e}"
         )
 
 @app.get("/")

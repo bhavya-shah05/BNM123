@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
@@ -18,6 +18,7 @@ class _LoginPageState extends State<LoginPage> {
   bool obscurePassword = true;
 
   void showMessage(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
